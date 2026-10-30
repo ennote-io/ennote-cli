@@ -63,7 +63,7 @@ func newSecretImportCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "import <file-path>",
-		Short: "Import secrets from an external file (1Password 1PUX, 1Password CSV, LastPass CSV, Bitwarden CSV)",
+		Short: "Import secrets from an external file (1Password 1PUX, 1Password CSV, LastPass CSV, Bitwarden CSV, JSON)",
 		Long: `Import and migrate secrets from files into Ennote native secrets (LOGIN_PASSWORD, SECURITY_NOTES, KEYS_VALUES, TWO_FACTOR).
 
 Supported sources:
@@ -72,6 +72,7 @@ Supported sources:
   - LastPass CSV exports
   - Bitwarden CSV exports (Individual and Organization vaults)
   - Generic CSV (columns: Name, Type, Value, Login, Password, URL, Labels, Notes)
+  - Generic JSON (any JSON object; top-level keys become a single KEYS_VALUES secret)
 
 The format is detected from the file unless --format is given. Run a bulk
 import with --dry-run first to review what would be created; the dry run
@@ -99,7 +100,7 @@ parses locally and never contacts the server.`,
 		},
 	}
 
-	cmd.Flags().VarP(formatValue{&opts.format}, "format", "f", "Export format (1pux, csv, auto)")
+	cmd.Flags().VarP(formatValue{&opts.format}, "format", "f", "Export format (1pux, csv, json, auto)")
 	cmd.Flags().StringVar(&opts.vaultFilter, "vault", "", "Filter to a specific vault/folder by name (ignored with a warning for formats without a folder column)")
 	cmd.Flags().BoolVarP(&opts.dryRun, "dry-run", "d", false, "Preview secrets to import without sending to server")
 	cmd.Flags().BoolVar(&opts.verbose, "verbose", false, "Do not summarize parsed secrets and warnings")
@@ -187,7 +188,7 @@ func parseExport(filePath string, opts *importOptions, errOut printer) (parsedEx
 		vaultFilter = ""
 	}
 
-	res, err := importer.Parse(f, stat.Size(), importers.ImportOptions{VaultFilter: vaultFilter})
+	res, err := importer.Parse(f, stat.Size(), importers.ImportOptions{VaultFilter: vaultFilter, FileName: filepath.Base(filePath)})
 	if err != nil {
 		// A failed parse still carries the diagnostics that explain it.
 		if res != nil && len(res.Warnings) > 0 {

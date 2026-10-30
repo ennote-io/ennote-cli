@@ -195,6 +195,41 @@ func TestGetImporter(t *testing.T) {
 			want:     "Bitwarden CSV",
 		},
 		{
+			name:     "explicit json format",
+			format:   importers.FormatJSON,
+			filename: "export.json",
+			data:     []byte(`{"token": "abc123"}`),
+			want:     "Generic JSON",
+		},
+		{
+			name:     "auto-detect generic json by leading brace",
+			format:   importers.FormatAuto,
+			filename: "export.data",
+			data:     []byte(`{"token": "abc123"}`),
+			want:     "Generic JSON",
+		},
+		{
+			name:     "auto-detect json array is rejected rather than falling back to csv",
+			format:   importers.FormatAuto,
+			filename: "export.json",
+			data:     []byte(`[1, 2, 3]`),
+			wantErr:  importers.ErrUnknownJSONFormat,
+		},
+		{
+			name:     "explicit json format on a non-object document",
+			format:   importers.FormatJSON,
+			filename: "export.json",
+			data:     []byte(`"just a string"`),
+			wantErr:  importers.ErrUnknownJSONFormat,
+		},
+		{
+			name:     "explicit json format on empty file",
+			format:   importers.FormatJSON,
+			filename: "empty.json",
+			data:     nil,
+			wantErr:  importers.ErrEmptyExport,
+		},
+		{
 			name:     "unclaimable headers",
 			format:   importers.FormatCSV,
 			filename: "mystery.csv",
@@ -301,5 +336,25 @@ func TestStrictProvidersClaimOnlyTheirOwnHeaders(t *testing.T) {
 				t.Errorf("strict providers matching = %v, want exactly [%s]", matched, hs.want)
 			}
 		})
+	}
+}
+
+func TestSniffJSONProviderReportsKeys(t *testing.T) {
+	data := `[1, 2, 3]`
+	r := strings.NewReader(data)
+
+	_, err := SniffJSONProvider(r, int64(len(data)))
+	if !errors.Is(err, importers.ErrUnknownJSONFormat) {
+		t.Fatalf("error = %v, want ErrUnknownJSONFormat", err)
+	}
+}
+
+func TestJSONRegisteredFallbackIsSeparateFromStrictList(t *testing.T) {
+	// Guards the precedence contract: the fallback must never be reachable as a
+	// strict provider, or ordering inside one slice would decide precedence.
+	for _, provider := range strictJSONProviders {
+		if provider == jsonFallbackProvider {
+			t.Fatalf("fallback provider %q must not appear in strictJSONProviders", provider.ProviderName())
+		}
 	}
 }
