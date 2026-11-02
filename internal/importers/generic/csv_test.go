@@ -1,4 +1,4 @@
-package ennote
+package generic
 
 import (
 	"encoding/json"
