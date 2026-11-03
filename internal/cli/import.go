@@ -86,8 +86,14 @@ parses locally and never contacts the server.`,
   # Import a CSV file
   ennote secret import secrets.csv
 
-  # Force CSV parsing for a file with an unusual extension
+  # Force CSV parsing of a file
   ennote secret import export.txt --format csv
+
+  # Import a JSON file (top-level keys become one KEYS_VALUES secret)
+  ennote secret import secrets.json
+
+  # Force JSON parsing of a file
+  ennote secret import secrets.json --format json
 
   # Import a single vault from a 1PUX export
   ennote secret import export.1pux --vault "Production"
