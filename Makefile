@@ -45,5 +45,8 @@ lint:
 fmt:
 	go fmt ./...
 
+vuln:
+	govulncheck ./...
+
 tidy:
 	go mod tidy
