@@ -1,53 +1,5 @@
-default:
-  image: golang:1.26-bookworm
-  tags:
-    - ennote-dev
-
-workflow:
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: always
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-      when: always
-
-stages:
-  - test
-  - build
-
-format_job:
-  stage: test
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  script:
-    - go fmt ./...
-
-vet_job:
-  stage: test
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  script:
-    - go vet ./...
-
-test_job:
-  stage: test
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  script:
-    - go test -race -coverprofile=coverage.txt -covermode=atomic ./...
- 
-lint_job:
-  stage: test
-  image: golangci/golangci-lint:v2.13-alpine
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  script:
-    - golangci-lint run
-
-vuln_job:
-  stage: test
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-  script:
-    - go install golang.org/x/vuln/cmd/govulncheck@latest
-    - govulncheck ./...
+include:
+  - project: ennote/ennote-backend/ci-templates
+    ref: main
+    file:
+      - go-ci.yaml
