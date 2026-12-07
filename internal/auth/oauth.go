@@ -21,8 +21,8 @@ func WaitForToken(ctx context.Context, port int) (string, error) {
 			return
 		}
 
-		docsURL := "https://docs.ennote.io/cli/overview"
-		http.Redirect(w, r, docsURL, http.StatusSeeOther)
+		successURL := "https://docs.ennote.io/cli/auth-success"
+		http.Redirect(w, r, successURL, http.StatusSeeOther)
 
 		tokenChan <- token
 	})

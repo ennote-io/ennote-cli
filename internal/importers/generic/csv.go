@@ -1,7 +1,6 @@
-// Package ennote parses Ennote's native CSV layout. It is also the terminal
-// fallback for CSV exports no dedicated provider claims, so its column handling
-// is permissive.
-package ennote
+// Package generic implements the terminal fallback importers used when no
+// dedicated provider claims an export.
+package generic
 
 import (
 	"encoding/json"
@@ -17,7 +16,9 @@ import (
 
 var _ importers.Provider = (*CSVImporter)(nil)
 
-// CSVImporter maps rows of an Ennote-shaped CSV onto normalized secrets.
+// CSVImporter maps rows of a vendor-neutral CSV onto normalized secrets. It is
+// the terminal fallback for CSV exports no dedicated provider claims, so its
+// column handling is permissive.
 type CSVImporter struct{}
 
 func NewCSVImporter() *CSVImporter {
@@ -25,7 +26,8 @@ func NewCSVImporter() *CSVImporter {
 }
 
 // secretColumns are the columns that may carry secret material; a header row
-// needs a name column plus at least one of these to be considered Ennote's own.
+// needs a name column plus at least one of these to be claimed by this
+// importer.
 var secretColumns = []string{"type", "value", "login", "password", "keys_values", "payload"}
 
 // valueColumns are searched in order for the payload body of a row.

@@ -23,11 +23,12 @@ const (
 	FormatAuto Format = "auto"
 	Format1PUX Format = "1pux"
 	FormatCSV  Format = "csv"
+	FormatJSON Format = "json"
 )
 
 // supportedFormats is the canonical list of valid import formats, in the order
 // they are offered to the user.
-var supportedFormats = [...]Format{FormatAuto, Format1PUX, FormatCSV}
+var supportedFormats = [...]Format{FormatAuto, Format1PUX, FormatCSV, FormatJSON}
 
 // SupportedFormats returns the valid import formats. The slice is a copy, so
 // callers cannot reorder or extend the canonical list.
@@ -48,6 +49,7 @@ type ImportedSecret struct {
 // ImportOptions provides filtering and configuration options for importers.
 type ImportOptions struct {
 	VaultFilter string
+	FileName    string
 }
 
 // ImportResult groups normalized secrets with non-fatal row diagnostics.
@@ -75,6 +77,13 @@ type Provider interface {
 	MatchHeaders(headers []string) bool
 }
 
+// JSONProvider is an Importer that self-identifies from the top-level keys of
+// a decoded JSON document.
+type JSONProvider interface {
+	Importer
+	MatchKeys(keys []string) bool
+}
+
 // FileDetector is an Importer that self-identifies from the export container:
 // its magic bytes, archive members or file name.
 type FileDetector interface {
@@ -86,4 +95,5 @@ var (
 	ErrUnsupportedFormat = errors.New("unsupported import format")
 	ErrEmptyExport       = errors.New("no valid secrets found in export")
 	ErrUnknownCSVFormat  = errors.New("unrecognized CSV export format")
+	ErrUnknownJSONFormat = errors.New("unrecognized JSON export format")
 )

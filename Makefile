@@ -1,4 +1,4 @@
-.PHONY: build snapshot release clean generate test vet lint fmt tidy
+.PHONY: build snapshot release clean generate test vet lint fmt fmt_check vuln tidy
 
 export PATH := $(shell go env GOPATH)/bin:$(PATH)
 
@@ -44,6 +44,17 @@ lint:
 
 fmt:
 	go fmt ./...
+
+fmt_check:
+	@files=$$(find . -path ./vendor -prune -o -name '*.go' -exec gofmt -l -e {} +); \
+	if [ -n "$$files" ]; then \
+		echo "gofmt check failed; these files need formatting:"; \
+		echo "$$files"; \
+		exit 1; \
+	fi
+
+vuln:
+	govulncheck ./...
 
 tidy:
 	go mod tidy
