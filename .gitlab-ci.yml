@@ -3,3 +3,9 @@ include:
     ref: main
     file:
       - go-ci.yaml
+      - tools/github-publish.yaml
+
+publish_github:
+  extends: .github-publish
+  variables:
+    GITHUB_REPO: ennote-io/ennote-cli
